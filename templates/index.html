@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мышь или клавиатура?</title>
+    <style>
+        body { margin: 3rem auto; padding: 0 1.25rem; max-width: 34rem; font: 1.05rem/1.5 system-ui, sans-serif; color: #23322a; }
+        label, input, button { display: block; }
+        input, button { margin-top: 0.75rem; font: inherit; }
+        button { padding: 0.5rem 1rem; cursor: pointer; }
+        #result { font-weight: 600; }
+    </style>
+</head>
+<body>
+    <h1>Мышь или клавиатура?</h1>
+    <form id="classify">
+        <label for="photo">Фото в JPG или PNG</label>
+        <input id="photo" type="file" accept="image/jpeg,image/png" required>
+        <button type="submit">Распознать</button>
+    </form>
+    <p id="result" role="status"></p>
+    <script>
+        const form = document.querySelector('#classify');
+        const photo = document.querySelector('#photo');
+        const result = document.querySelector('#result');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            result.textContent = 'Распознаём…';
+            try {
+                const response = await fetch('/predict', {method: 'POST', body: photo.files[0]});
+                const data = await response.json();
+                result.textContent = response.ok
+                    ? `${data.label} (оценка модели: ${Math.round(data.confidence * 100)}%)`
+                    : data.detail;
+            } catch {
+                result.textContent = 'Проверьте, запущен ли сервис.';
+            }
+        });
+    </script>
+</body>
+</html>
